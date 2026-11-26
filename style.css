@@ -213,6 +213,8 @@ html:is([data-screen="todo"], [data-screen="shopping"]) .bottom-menu-backdrop {
   width: var(--action-height);
   min-width: var(--action-height);
   padding: 0;
+}
+:is(#app-content, #todo-screen, #ritulas-screen) .screen-actions button:not(.list-add) {
   box-shadow: 0 4px 16px #561b1530;
 }
 .screen-actions svg, .list-add svg {
@@ -665,6 +667,7 @@ html[data-screen="shopping"] {
 #shopping-clear:disabled { opacity: .5; cursor: default; }
 .shopping-clear-actions .text-button:hover { background: #D8E3F2; }
 .shopping-clear-actions { display: flex; justify-content: flex-end; gap: 8px; }
-#shopping-form input::placeholder, #shopping-form #shopping-add:disabled { color: #607491; }
+#shopping-form input::placeholder,
+#shopping-form #shopping-add:disabled { color: #8B9AB0; }
 html[data-screen="shopping"] .quest-cheer { background: var(--page); color: var(--accent); }
 html[data-screen="shopping"] .quest-cheer::after { background: inherit; }

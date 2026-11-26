@@ -8,10 +8,12 @@
   <link rel="apple-touch-icon" href="./icons/icon-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="FMTM">
-  <script defer src="./pwa.js?v=fresh-assets"></script>
+  <!-- Change this release ID whenever a new version goes live. -->
+  <meta name="fmtm-release" content="2026-11-26-update-prompt">
+  <script defer src="./pwa.js?v=update-prompt"></script>
   <title>From Mediocre To Magic</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./style.css?v=pawst-dots">
+  <link rel="stylesheet" href="./style.css?v=spoils-muted-input">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="./supabase-config.js"></script>
   <script defer src="./app.js?v=ritual-motivation-copy"></script>
@@ -213,5 +215,13 @@
       <a href="#bear" data-screen-link="bear" lang="en"><span class="bear-menu-art" aria-hidden="true"><svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--icon-fill)" d="M5 9a3 3 0 1 1 4-4 9 9 0 0 1 6 0 3 3 0 1 1 4 4c1 2 1 4 0 5H5c-1-1-1-3 0-5Z"/><path d="M9 9h.01M15 9h.01"/><rect x="6" y="13" width="12" height="8" rx="1.5" fill="var(--icon-fill)"/><path d="m7 14 5 4 5-4"/></svg><svg class="bear-unread-envelope" viewBox="0 0 16 16" focusable="false"><rect x="1.5" y="3.5" width="13" height="9" rx="2"/><path d="m2.5 5 5.5 4 5.5-4"/></svg></span><span>Pawst</span></a>
     </nav>
   </div>
+  <dialog class="task-manager" id="app-update" aria-labelledby="app-update-title" aria-describedby="app-update-description">
+    <h2 id="app-update-title">Ny versjon tilgjengelig</h2>
+    <p id="app-update-description">Oppdater FMTM for å få den nyeste versjonen.</p>
+    <form method="dialog" class="shopping-clear-actions">
+      <button type="submit" class="text-button" value="later" autofocus>Senere</button>
+      <button type="submit" class="primary" value="update">Oppdater</button>
+    </form>
+  </dialog>
 </body>
 </html>

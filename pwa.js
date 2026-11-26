@@ -29,22 +29,46 @@
   standalone.addEventListener('change', update);
   update();
   if ('serviceWorker' in navigator) {
-    let refreshing = false;
-    const alreadyControlled = Boolean(navigator.serviceWorker.controller);
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (alreadyControlled && !refreshing) {
-        refreshing = true;
-        location.reload();
-      }
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        navigator.serviceWorker.getRegistration().then(registration => registration?.update()).catch(() => {});
-      }
-    });
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
         .catch(error => console.warn('Service worker registration failed', error));
     });
   }
+
+  const dialog = document.getElementById('app-update');
+  const currentRelease = document.querySelector('meta[name="fmtm-release"]')?.content;
+  if (!dialog || !currentRelease) return;
+
+  let checking = false;
+  let availableRelease;
+  dialog.addEventListener('close', () => {
+    if (dialog.returnValue !== 'update' || !availableRelease) return;
+    const url = new URL(location.href);
+    url.searchParams.set('release', availableRelease);
+    location.replace(url.href);
+  });
+
+  async function checkForRelease() {
+    if (document.hidden || checking || dialog.open) return;
+    checking = true;
+    try {
+      const url = new URL('./index.html', location.href);
+      url.searchParams.set('check-release', Date.now());
+      const response = await fetch(url, { cache: 'no-store' });
+      if (!response.ok) return;
+      const latest = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const release = latest.querySelector('meta[name="fmtm-release"]')?.content;
+      if (!release || release === currentRelease || document.hidden || document.querySelector('dialog[open]')) return;
+      availableRelease = release;
+      dialog.returnValue = '';
+      dialog.showModal();
+    } catch {
+      // Keep the current version available while offline.
+    } finally {
+      checking = false;
+    }
+  }
+
+  document.addEventListener('visibilitychange', checkForRelease);
+  window.addEventListener('pageshow', checkForRelease);
 })();
