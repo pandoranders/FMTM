@@ -41,6 +41,24 @@
 
   let checking = false;
   let availableRelease;
+  const demoRelease = document.querySelector('meta[name="fmtm-show-update-once"]')?.content;
+  const seenKey = 'fmtm-update-popup-seen';
+  let demoSeen = new URL(location.href).searchParams.get('release') === currentRelease;
+  try {
+    demoSeen ||= localStorage.getItem(seenKey) === currentRelease;
+    if (demoSeen && demoRelease === currentRelease) localStorage.setItem(seenKey, currentRelease);
+  } catch {
+    // Keep the one-time state for the current page if storage is unavailable.
+  }
+
+  function showUpdate(release) {
+    if (document.hidden || document.querySelector('dialog[open]')) return false;
+    availableRelease = release;
+    dialog.returnValue = '';
+    dialog.showModal();
+    return true;
+  }
+
   dialog.addEventListener('close', () => {
     if (dialog.returnValue !== 'update' || !availableRelease) return;
     const url = new URL(location.href);
@@ -58,10 +76,12 @@
       if (!response.ok) return;
       const latest = new DOMParser().parseFromString(await response.text(), 'text/html');
       const release = latest.querySelector('meta[name="fmtm-release"]')?.content;
-      if (!release || release === currentRelease || document.hidden || document.querySelector('dialog[open]')) return;
-      availableRelease = release;
-      dialog.returnValue = '';
-      dialog.showModal();
+      if (release && release !== currentRelease) {
+        showUpdate(release);
+      } else if (release === currentRelease && demoRelease === currentRelease && !demoSeen && showUpdate(release)) {
+        demoSeen = true;
+        localStorage.setItem(seenKey, currentRelease);
+      }
     } catch {
       // Keep the current version available while offline.
     } finally {
